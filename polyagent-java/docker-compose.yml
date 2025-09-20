@@ -1,0 +1,40 @@
+services:
+  polyagent:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - GCP_PROJECT_ID=${GCP_PROJECT_ID}
+      - GCP_LOCATION=${GCP_LOCATION}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gemini_json/polyagent-service-account.json
+    volumes:
+      - ./gemini_json:/app/gemini_json
+      - ./.env:/app/.env
+    depends_on:
+      - gcloud-setup
+    networks:
+      - polyagent-network
+
+  gcloud-setup:
+    image: google/cloud-sdk:alpine
+    volumes:
+      - ./gemini_json:/app/gemini_json
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gemini_json/polyagent-service-account.json
+    command: >
+      sh -c "
+        if [ -f /app/gemini_json/polyagent-service-account.json ]; then
+          echo 'Setting up Google Cloud authentication...'
+          gcloud auth activate-service-account --key-file=/app/gemini_json/polyagent-service-account.json
+          echo 'Authentication setup complete!'
+        else
+          echo 'Service account key file not found. Please place polyagent-service-account.json in gemini_json/ folder'
+          exit 1
+        fi
+      "
+    networks:
+      - polyagent-network
+
+networks:
+  polyagent-network:
+    driver: bridge

@@ -1,0 +1,62 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  java-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      
+      - name: Cache Gradle packages
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+      
+      - name: Run tests
+        run: |
+          cd polyagent-java
+          ./gradlew test
+      
+      - name: Build
+        run: |
+          cd polyagent-java
+          ./gradlew build
+      
+      - name: Build Docker image
+        run: |
+          cd polyagent-java
+          docker build -t polyagent-java:latest .
+
+  # Future jobs for other services will be added here
+  # node-service:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Setup Node.js
+  #       uses: actions/setup-node@v4
+  #       with:
+  #         node-version: '18'
+  #     - name: Install dependencies
+  #       run: |
+  #         cd polyagent-node
+  #         npm ci
+  #     - name: Run tests
+  #       run: |
+  #         cd polyagent-node
+  #         npm test

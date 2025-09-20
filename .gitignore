@@ -1,0 +1,38 @@
+# Build outputs
+**/build/
+**/target/
+**/node_modules/
+**/dist/
+
+# IDE files
+**/.idea/
+**/.vscode/
+**/*.iml
+
+# Environment files
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Service account keys
+**/gemini_json/
+**/*-service-account.json
+
+# OS files
+**/.DS_Store
+**/Thumbs.db
+
+# Logs
+**/logs/
+**/*.log
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle-wrapper.properties
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd

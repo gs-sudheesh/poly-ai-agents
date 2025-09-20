@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  polyagent-java:
+    build: ./polyagent-java
+    ports:
+      - "8080:8080"
+    environment:
+      - GCP_PROJECT_ID=${GCP_PROJECT_ID}
+      - GCP_LOCATION=${GCP_LOCATION}
+    volumes:
+      - ./polyagent-java/gemini_json:/app/gemini_json
+    depends_on:
+      - gcloud-setup
+
+  gcloud-setup:
+    image: google/cloud-sdk:alpine
+    volumes:
+      - ./polyagent-java/gemini_json:/tmp/gemini_json
+    command: gcloud auth activate-service-account --key-file=/tmp/gemini_json/polyagent-service-account.json
+
+  # Future services will be added here
+  # polyagent-node:
+  #   build: ./polyagent-node
+  #   ports:
+  #     - "3000:3000"
+  #
+  # polyagent-frontend:
+  #   build: ./polyagent-frontend
+  #   ports:
+  #     - "3001:3001"

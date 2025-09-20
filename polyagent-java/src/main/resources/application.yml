@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: polyagent
+
+langchain4j:
+  vertex-ai:
+    gemini:
+      project-id: ${GCP_PROJECT_ID}
+      location: ${GCP_LOCATION:us-central1}
+      model-name: gemini-2.0-flash-exp
